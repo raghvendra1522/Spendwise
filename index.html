@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpendWise | Premium Personal Expense & Savings Tracker</title>
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="index.css">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="logged-out">
+
+  <!-- AUTHENTICATION SCREEN -->
+  <div id="auth-container" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <i class="fas fa-chart-pie"></i>
+        <span>SpendWise</span>
+      </div>
+      
+      <!-- Login View -->
+      <div id="login-view" class="auth-view active">
+        <h2>Welcome Back</h2>
+        <p>Log in to access your secure wealth dashboard.</p>
+        <form id="login-form">
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" class="form-control" placeholder="name@example.com" required>
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Log In</button>
+        </form>
+        <div class="auth-switch">
+          Don't have an account? <a id="switch-to-register">Register here</a>
+        </div>
+      </div>
+
+      <!-- Register View -->
+      <div id="register-view" class="auth-view">
+        <h2>Create Account</h2>
+        <p>Start tracking and saving today.</p>
+        <form id="register-form">
+          <div class="form-group">
+            <label for="register-name">Full Name</label>
+            <input type="text" id="register-name" class="form-control" placeholder="John Doe" required>
+          </div>
+          <div class="form-group">
+            <label for="register-email">Email Address</label>
+            <input type="email" id="register-email" class="form-control" placeholder="name@example.com" required>
+          </div>
+          <div class="form-group">
+            <label for="register-password">Password</label>
+            <input type="password" id="register-password" class="form-control" placeholder="Minimum 6 characters" minlength="6" required>
+          </div>
+          <div class="form-group">
+            <label for="register-confirm-password">Confirm Password</label>
+            <input type="password" id="register-confirm-password" class="form-control" placeholder="••••••••" minlength="6" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Register</button>
+        </form>
+        <div class="auth-switch">
+          Already registered? <a id="switch-to-login">Log in here</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div>
+        <a href="#" class="brand">
+          <i class="fas fa-chart-pie"></i>
+          <span>SpendWise</span>
+        </a>
+        <ul class="nav-links">
+          <li>
+            <a class="nav-link active" data-section="dashboard">
+              <i class="fas fa-th-large"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" data-section="transactions">
+              <i class="fas fa-exchange-alt"></i>
+              <span>Transactions</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" data-section="settings">
+              <i class="fas fa-sliders-h"></i>
+              <span>Settings</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="user-profile">
+        <div class="profile-meta">
+          <div class="avatar" id="user-avatar">D</div>
+          <div class="profile-info">
+            <span class="profile-name" id="user-profile-name">Divya</span>
+            <span class="profile-role">Wealth Builder</span>
+          </div>
+        </div>
+        <button class="logout-btn" id="logoutBtn" title="Log Out">
+          <i class="fas fa-sign-out-alt"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="header">
+        <div class="welcome-section">
+          <h1 id="page-title">Dashboard</h1>
+          <p id="page-subtitle">Track, analyze, and optimize your money flow.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-secondary" id="setIncomeBtn">
+            <i class="fas fa-wallet"></i> Set Income
+          </button>
+          <button class="btn btn-primary" id="addExpenseBtn">
+            <i class="fas fa-plus"></i> Add Expense
+          </button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD SECTION -->
+      <section id="dashboard-section" class="content-section active">
+        <!-- Summary Cards -->
+        <div class="summary-grid">
+          <!-- Income Card -->
+          <div class="card card-income">
+            <div class="card-header">
+              <span>Monthly Budget</span>
+              <div class="card-icon"><i class="fas fa-piggy-bank"></i></div>
+            </div>
+            <div class="card-amount" id="budget-display">₹0.00</div>
+            <div class="card-meta">
+              <span>Base Income: <strong id="income-display">₹0.00</strong></span>
+            </div>
+          </div>
+
+          <!-- Total Spent Card -->
+          <div class="card card-expense">
+            <div class="card-header">
+              <span id="expense-card-label">Spent (This Month)</span>
+              <div class="card-icon"><i class="fas fa-credit-card"></i></div>
+            </div>
+            <div class="card-amount" id="total-spent-display">₹0.00</div>
+            <div class="card-meta">
+              <span id="expense-card-sub">Calculated for the current period</span>
+            </div>
+          </div>
+
+          <!-- Savings Card -->
+          <div class="card card-savings">
+            <div class="card-header">
+              <span id="savings-card-label">Savings (This Month)</span>
+              <div class="card-icon"><i class="fas fa-coins"></i></div>
+            </div>
+            <div class="card-amount" id="total-savings-display">₹0.00</div>
+            <div class="card-meta" id="savings-meta-container">
+              <span id="savings-percentage-display">0% of income saved</span>
+            </div>
+          </div>
+
+          <!-- Majority Category Card -->
+          <div class="card card-savings" style="--accent-primary: var(--color-success)">
+            <div class="card-header">
+              <span>Majority Spend Category</span>
+              <div class="card-icon"><i class="fas fa-chart-line"></i></div>
+            </div>
+            <div class="card-amount" id="majority-category-display">None</div>
+            <div class="card-meta">
+              <span id="majority-amount-display">No expenses recorded yet</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visualizations Grid -->
+        <div class="viz-grid">
+          <!-- Spending Trends Chart -->
+          <div class="card">
+            <div class="panel-title">
+              <span>Spending Overview</span>
+              <div class="panel-controls">
+                <button class="btn-pill active" id="btn-view-weekly">Weekly</button>
+                <button class="btn-pill" id="btn-view-monthly">Monthly</button>
+              </div>
+            </div>
+            <div class="chart-container">
+              <canvas id="trendsChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Categories Breakdown Chart -->
+          <div class="card">
+            <h3 class="panel-title">Categories</h3>
+            <div class="chart-container" style="height: 200px;">
+              <canvas id="categoryChart"></canvas>
+            </div>
+            <div class="doughnut-legend" id="categoryLegend">
+              <!-- Dynamically populated legend items -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Transactions in Dashboard -->
+        <div class="card">
+          <div class="panel-title">
+            <span>Recent Transactions</span>
+            <button class="btn-pill" id="view-all-transactions-btn">View All</button>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Description</th>
+                  <th>Category</th>
+                  <th>Amount</th>
+                  <th style="width: 50px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="recent-transactions-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANSACTIONS LIST SECTION -->
+      <section id="transactions-section" class="content-section">
+        <div class="card">
+          <div class="history-header">
+            <h3>All Transactions</h3>
+            <div class="search-filter-bar">
+              <input type="text" id="search-transactions" class="form-control" placeholder="Search by description...">
+              <select id="filter-category" class="form-control" style="width: 180px;">
+                <option value="all">All Categories</option>
+                <option value="Food">Food</option>
+                <option value="Transport">Transport</option>
+                <option value="Rent">Rent</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Others">Others</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Description</th>
+                  <th>Category</th>
+                  <th>Amount</th>
+                  <th style="width: 80px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="all-transactions-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS SECTION -->
+      <section id="settings-section" class="content-section">
+        <div class="settings-grid">
+          <!-- Income / Budget Setting -->
+          <div class="card settings-card">
+            <h3 class="settings-section-title">Income & Budget Configuration</h3>
+            <form id="settings-form">
+              <div class="form-group">
+                <label for="monthly-income-input">Monthly Income (₹)</label>
+                <input type="number" id="monthly-income-input" class="form-control" placeholder="e.g. 50000" min="0" required>
+              </div>
+              <div class="form-group">
+                <label for="monthly-budget-input">Monthly Budget Limit (₹)</label>
+                <input type="number" id="monthly-budget-input" class="form-control" placeholder="e.g. 30000" min="0" required>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width: 100%;">Save Parameters</button>
+            </form>
+          </div>
+
+          <!-- Data Management -->
+          <div class="card settings-card">
+            <h3 class="settings-section-title">Data Operations</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">
+              Your database is stored entirely in your local browser cache (`localStorage`).
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+              <button class="btn btn-secondary" id="exportDataBtn" style="justify-content: center;">
+                <i class="fas fa-file-download"></i> Export Data (JSON)
+              </button>
+              <button class="btn btn-secondary" id="importDataBtn" style="justify-content: center;">
+                <i class="fas fa-file-upload"></i> Import Data (JSON)
+              </button>
+              <button class="btn btn-secondary" id="clearDataBtn" style="justify-content: center; color: var(--color-danger); border-color: rgba(244, 63, 94, 0.2);">
+                <i class="fas fa-trash-alt"></i> Wipe Database
+              </button>
+            </div>
+            <input type="file" id="import-file-input" style="display: none;" accept=".json">
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- FLOATING ACTION BUTTON (MOBILE) -->
+  <button class="floating-add-btn" id="floatingAddExpenseBtn">
+    <i class="fas fa-plus"></i>
+  </button>
+
+  <!-- ADD EXPENSE MODAL -->
+  <div class="modal" id="expenseModal">
+    <div class="modal-content">
+      <i class="fas fa-times modal-close" id="closeExpenseModal"></i>
+      <h3 style="font-family: var(--font-display); font-size: 1.5rem; margin-bottom: 1.5rem;" id="modal-title">Add Expense</h3>
+      <form id="expense-form">
+        <input type="hidden" id="edit-transaction-id">
+        <div class="form-group">
+          <label for="expense-amount">Amount (₹)</label>
+          <input type="number" id="expense-amount" class="form-control" placeholder="0.00" step="0.01" min="0.01" required>
+        </div>
+        <div class="form-group">
+          <label for="expense-category">Category</label>
+          <select id="expense-category" class="form-control" required>
+            <option value="" disabled selected>Select category</option>
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Rent">Rent</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Utilities">Utilities</option>
+            <option value="Others">Others</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="expense-date">Date</label>
+            <input type="date" id="expense-date" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="expense-description">Description</label>
+            <input type="text" id="expense-description" class="form-control" placeholder="e.g. Groceries">
+          </div>
+        </div>
+        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+          <button type="button" class="btn btn-secondary" style="flex: 1;" id="cancelExpenseModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="flex: 1;" id="save-expense-btn">Add Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- INCOME MODAL -->
+  <div class="modal" id="incomeModal">
+    <div class="modal-content">
+      <i class="fas fa-times modal-close" id="closeIncomeModal"></i>
+      <h3 style="font-family: var(--font-display); font-size: 1.5rem; margin-bottom: 1.5rem;">Configure Income & Budget</h3>
+      <form id="income-modal-form">
+        <div class="form-group">
+          <label for="modal-income-input">Monthly Income (₹)</label>
+          <input type="number" id="modal-income-input" class="form-control" placeholder="e.g. 50000" min="0" required>
+        </div>
+        <div class="form-group">
+          <label for="modal-budget-input">Monthly Budget Limit (₹)</label>
+          <input type="number" id="modal-budget-input" class="form-control" placeholder="e.g. 30000" min="0" required>
+        </div>
+        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+          <button type="button" class="btn btn-secondary" style="flex: 1;" id="cancelIncomeModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Core Javascript -->
+  <script src="app.js"></script>
+</body>
+</html>
